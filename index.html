@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Generate a subject-tuned, arguable thesis statement for academic essays. Client-side, privacy-first, no tracking."
+    />
+    <title>Claimcraft — Subject-Tuned Thesis Generator</title>
+
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&f[]=gambarino@400&display=swap"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23722F37'/><text x='16' y='22' font-family='Georgia, serif' font-size='18' fill='%23F4EFE6' text-anchor='middle' font-style='italic'>c</text></svg>"
+    />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to main content</a>
+
+    <header class="site-header" role="banner">
+      <div class="wrap header-row">
+        <a href="#" class="brand" aria-label="Claimcraft home">
+          <svg
+            class="logo"
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="32" height="32" rx="6" fill="currentColor" />
+            <text
+              x="16"
+              y="22"
+              font-family="Gambarino, Georgia, serif"
+              font-size="18"
+              fill="var(--color-surface)"
+              text-anchor="middle"
+              font-style="italic"
+            >
+              c
+            </text>
+          </svg>
+          <span class="brand-name">Claimcraft</span>
+        </a>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            data-theme-toggle
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <p class="eyebrow">Subject-tuned · Privacy-first · BYO API key</p>
+        <h1 id="hero-title" class="hero-title">
+          Turn a topic into an <em>arguable</em> claim.
+        </h1>
+        <p class="hero-lede">
+          Most thesis generators hand back the same fill-in-the-blank sentence, regardless of
+          whether you're writing a history argument, a biology hypothesis, or a literary reading.
+          Claimcraft picks a discipline-native structure, runs an arguability check before showing
+          you anything, and lets you calibrate to your own voice.
+        </p>
+        <p class="trust-line">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          This is a brainstorming aid. Revise in your own words before submitting. No essay-writing
+          service affiliates.
+        </p>
+      </section>
+
+      <section class="workspace wrap" aria-labelledby="form-title">
+        <form id="thesis-form" class="card form-card" novalidate>
+          <h2 id="form-title" class="card-title">Tell us about your assignment</h2>
+          <p class="card-sub">Required fields are marked. The more specific you are, the more specific your thesis.</p>
+
+          <fieldset class="field-group">
+            <legend class="sr-only">API configuration</legend>
+            <div class="field">
+              <label for="provider">Model provider</label>
+              <select id="provider" name="provider" required aria-describedby="provider-help">
+                <option value="openai">OpenAI (GPT-4o-mini)</option>
+                <option value="anthropic">Anthropic (Claude Haiku)</option>
+              </select>
+              <small id="provider-help" class="help">
+                Your key is stored only in this browser tab. Never sent anywhere except the provider you pick.
+              </small>
+            </div>
+
+            <div class="field">
+              <label for="api-key">
+                API key
+                <span class="req" aria-hidden="true">*</span>
+                <span class="sr-only">required</span>
+              </label>
+              <div class="input-with-action">
+                <input
+                  id="api-key"
+                  name="api-key"
+                  type="password"
+                  autocomplete="off"
+                  spellcheck="false"
+                  required
+                  aria-describedby="api-key-help"
+                  placeholder="sk-..."
+                />
+                <button type="button" class="btn-ghost btn-sm" data-reveal-key aria-pressed="false" aria-label="Show API key">
+                  Show
+                </button>
+              </div>
+              <small id="api-key-help" class="help">
+                Get one from
+                <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI</a>
+                or
+                <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic</a>.
+              </small>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend class="group-legend">The assignment</legend>
+
+            <div class="field">
+              <label for="topic">
+                Topic
+                <span class="req" aria-hidden="true">*</span>
+                <span class="sr-only">required</span>
+              </label>
+              <textarea
+                id="topic"
+                name="topic"
+                rows="2"
+                required
+                aria-describedby="topic-help"
+                placeholder="e.g. The impact of social media on adolescent mental health"
+              ></textarea>
+              <small id="topic-help" class="help">The subject of your paper — a phrase, not a question.</small>
+            </div>
+
+            <div class="field">
+              <label for="position">Your position or stance</label>
+              <textarea
+                id="position"
+                name="position"
+                rows="2"
+                aria-describedby="position-help"
+                placeholder="e.g. Social media is net harmful for teens under 16 because…"
+              ></textarea>
+              <small id="position-help" class="help">
+                Optional but strongly recommended. A stance produces an arguable thesis; a topic alone tends to produce a summary.
+              </small>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="discipline">Discipline</label>
+                <select id="discipline" name="discipline">
+                  <option value="auto">Auto-detect from topic</option>
+                  <option value="history">History</option>
+                  <option value="literature">Literature / English</option>
+                  <option value="biology">Biology / life sciences</option>
+                  <option value="chemistry">Chemistry / physical sciences</option>
+                  <option value="psychology">Psychology</option>
+                  <option value="sociology">Sociology</option>
+                  <option value="political-science">Political science</option>
+                  <option value="economics">Economics / business</option>
+                  <option value="philosophy">Philosophy / ethics</option>
+                  <option value="computer-science">Computer science</option>
+                  <option value="nursing">Nursing / health sciences</option>
+                  <option value="environmental">Environmental science</option>
+                  <option value="education">Education</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="essay-type">Essay type</label>
+                <select id="essay-type" name="essay-type">
+                  <option value="argumentative">Argumentative</option>
+                  <option value="analytical">Analytical</option>
+                  <option value="expository">Expository</option>
+                  <option value="compare-contrast">Compare &amp; contrast</option>
+                  <option value="research">Research / lab report</option>
+                  <option value="interpretive">Literary interpretive</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="level">Assignment level</label>
+                <select id="level" name="level">
+                  <option value="high-school">High school</option>
+                  <option value="intro-undergrad" selected>Intro undergraduate</option>
+                  <option value="upper-undergrad">Upper-division undergraduate</option>
+                  <option value="graduate">Graduate</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="strength">Thesis boldness</label>
+                <select id="strength" name="strength">
+                  <option value="safe">Safe — defensible, conventional</option>
+                  <option value="standard" selected>Standard — clear stance</option>
+                  <option value="bold">Bold — contrarian, specific</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="evidence">A specific piece of evidence, example, or angle</label>
+              <textarea
+                id="evidence"
+                name="evidence"
+                rows="2"
+                aria-describedby="evidence-help"
+                placeholder="e.g. The 2023 Jonathan Haidt longitudinal study on gen-Z depression"
+              ></textarea>
+              <small id="evidence-help" class="help">
+                Optional. Anchoring the thesis to something specific prevents the generic fill-in-the-blank output.
+              </small>
+            </div>
+
+            <div class="field">
+              <label for="voice-seed">One sentence from your draft (voice calibration)</label>
+              <textarea
+                id="voice-seed"
+                name="voice-seed"
+                rows="2"
+                aria-describedby="voice-help"
+                placeholder="Paste a sentence you've already written so the thesis matches your register."
+              ></textarea>
+              <small id="voice-help" class="help">
+                Optional. Helps the thesis match your vocabulary and sentence length — reduces the &quot;my thesis sounds like someone else&quot; problem.
+              </small>
+            </div>
+
+            <div class="toggles">
+              <label class="check">
+                <input type="checkbox" id="concession" name="concession" />
+                <span>Include counter-argument (&quot;Although X, Y because Z&quot;)</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="esl-mode" name="esl-mode" />
+                <span>I'm a non-native English writer (adjust phrasing to reduce AI-detector false positives)</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="explain" name="explain" checked />
+                <span>Show a one-line explanation of why each thesis works</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary" id="generate-btn">
+              <span class="btn-label">Generate thesis options</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+            <button type="reset" class="btn-ghost">Clear form</button>
+          </div>
+
+          <div id="form-error" class="form-error" role="alert" aria-live="assertive" hidden></div>
+        </form>
+
+        <section
+          id="results"
+          class="results"
+          aria-labelledby="results-title"
+          aria-live="polite"
+          aria-busy="false"
+          hidden
+        >
+          <div class="results-head">
+            <h2 id="results-title">Your thesis options</h2>
+            <p class="results-sub">
+              Each option has been checked for arguability before display. Copy, then revise in your own words.
+            </p>
+          </div>
+          <div id="results-list" class="results-list"></div>
+        </section>
+
+        <div id="status-live" class="sr-only" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="wrap notes" aria-labelledby="notes-title">
+        <h2 id="notes-title">How to use this honestly</h2>
+        <ul>
+          <li>Treat the output as a <strong>starting point</strong>, not a finished submission.</li>
+          <li>Rewrite in your own words — it sharpens the argument and reduces detector false positives.</li>
+          <li>Add one specific example from your actual research before you copy.</li>
+          <li>Check your instructor's policy on AI assistance. When in doubt, disclose.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+      <div class="wrap footer-row">
+        <p class="foot-small">
+          Claimcraft runs entirely in your browser. Your topic, draft text, and API key never touch a
+          Claimcraft server — there isn't one.
+        </p>
+        <p class="foot-small muted">
+          © <span id="yr"></span> Claimcraft · No essay-writing-service affiliates ·
+          <a href="#privacy-dialog" data-open-dialog="privacy-dialog">Privacy</a> ·
+          <a href="#about-dialog" data-open-dialog="about-dialog">About</a>
+        </p>
+      </div>
+    </footer>
+
+    <dialog id="privacy-dialog" aria-labelledby="privacy-title">
+      <div class="dialog-inner">
+        <h2 id="privacy-title">Privacy</h2>
+        <p>
+          Claimcraft is a static web page. It stores nothing on our end. Your API key, topic, and
+          any text you paste are sent <strong>only</strong> to the model provider you select
+          (OpenAI or Anthropic) from your own browser. We do not proxy, log, or retain requests.
+        </p>
+        <p>
+          If you wish, your API key is kept in your browser's session storage so it persists while
+          the tab is open and is cleared when you close it. Nothing is ever written to disk by this
+          site.
+        </p>
+        <form method="dialog"><button type="submit" class="btn-primary">Close</button></form>
+      </div>
+    </dialog>
+
+    <dialog id="about-dialog" aria-labelledby="about-title">
+      <div class="dialog-inner">
+        <h2 id="about-title">About Claimcraft</h2>
+        <p>
+          Claimcraft was built around a simple premise: a thesis that describes instead of argues is
+          a thesis that will fail the &quot;is this an argument?&quot; test. Our pipeline applies
+          discipline-native structures — causal claims for history, null/alternative hypotheses for
+          biology, interpretive frameworks for literature — and performs an arguability check before
+          showing anything to you.
+        </p>
+        <p>
+          We take no money from essay-writing services or contract-cheating vendors.
+        </p>
+        <form method="dialog"><button type="submit" class="btn-primary">Close</button></form>
+      </div>
+    </dialog>
+
+    <script src="./app.js" type="module"></script>
+  <script data-pplx-inline-edit>
+(function(){
+  if(window===window.top)return;
+  function inlineAll(orig,clone){
+    if(orig.nodeType!==1)return;
+    try{
+      var cs=getComputedStyle(orig);
+      var t='';
+      for(var i=0;i<cs.length;i++){t+=cs[i]+':'+cs.getPropertyValue(cs[i])+';';}
+      clone.style.cssText=t;
+    }catch(e){}
+    var oc=orig.children,cc=clone.children;
+    for(var j=0;j<oc.length&&j<cc.length;j++){inlineAll(oc[j],cc[j]);}
+  }
+  function stripExternal(clone){
+    var imgs=clone.querySelectorAll('img');
+    for(var i=0;i<imgs.length;i++){
+      var s=imgs[i].getAttribute('src');
+      if(s&&!s.startsWith('data:'))imgs[i].removeAttribute('src');
+    }
+    var all=clone.querySelectorAll('*');
+    for(var i=0;i<all.length;i++){
+      var st=all[i].style.cssText;
+      if(st&&st.indexOf('url(')>=0){
+        all[i].style.cssText=st.replace(/url\(["']?(?!data:)[^)"']*["']?\)/gi,'none');
+      }
+    }
+  }
+  var scrollRaf=0;
+  function emitScroll(){
+    scrollRaf=0;
+    var x=window.scrollX||window.pageXOffset||0;
+    var y=window.scrollY||window.pageYOffset||0;
+    window.parent.postMessage({type:'INLINE_EDIT_SCROLL',scrollX:x,scrollY:y},'*');
+  }
+  window.addEventListener('scroll',function(){
+    if(scrollRaf)return;
+    scrollRaf=requestAnimationFrame(emitScroll);
+  },{passive:true,capture:true});
+  emitScroll();
+  window.addEventListener('message',function(e){
+    if(!e.data||e.data.type!=='INLINE_EDIT_CAPTURE_REQUEST')return;
+    var scrollX=window.scrollX||window.pageXOffset||0;
+    var scrollY=window.scrollY||window.pageYOffset||0;
+    var w=window.innerWidth,h=window.innerHeight;
+    try{
+      var clone=document.documentElement.cloneNode(true);
+      var rm=clone.querySelectorAll('script,link[rel="stylesheet"],style');
+      for(var i=0;i<rm.length;i++){rm[i].remove();}
+      inlineAll(document.documentElement,clone);
+      stripExternal(clone);
+      var html=new XMLSerializer().serializeToString(clone);
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'
+        +'<foreignObject width="100%" height="100%">'
+        +'<div xmlns="http://www.w3.org/1999/xhtml" style="width:'+w+'px;height:'+h+'px;overflow:hidden">'
+        +'<div style="transform:translate(-'+scrollX+'px,-'+scrollY+'px);transform-origin:top left">'
+        +html+'</div></div></foreignObject></svg>';
+      var svgUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+      var img=new Image();
+      img.onload=function(){
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0);
+        window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:c.toDataURL('image/png'),scrollX:scrollX,scrollY:scrollY},'*');
+      };
+      img.onerror=function(){
+        window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:null,scrollX:scrollX,scrollY:scrollY},'*');
+      };
+      img.src=svgUrl;
+    }catch(err){
+      window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:null,scrollX:scrollX,scrollY:scrollY},'*');
+    }
+  });
+})();
+</script></body>
+</html>
